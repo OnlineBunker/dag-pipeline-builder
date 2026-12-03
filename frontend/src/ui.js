@@ -36,8 +36,7 @@ const nodeTypes = {
 const selector = (state) => ({
   nodes: state.nodes,
   edges: state.edges,
-  getNodeID: state.getNodeID,
-  addNode: state.addNode,
+  addNodeByType: state.addNodeByType,
   onNodesChange: state.onNodesChange,
   onEdgesChange: state.onEdgesChange,
   onConnect: state.onConnect,
@@ -48,18 +47,14 @@ export const PipelineUI = () => {
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
 
   const {
-    nodes, edges, getNodeID, addNode,
+    nodes, edges, addNodeByType,
     onNodesChange, onEdgesChange, onConnect,
   } = useStore(selector, shallow);
-
-  const getInitNodeData = (nodeID, type) => ({
-    id: nodeID,
-    nodeType: type,
-  });
 
   const onDrop = useCallback(
     (event) => {
       event.preventDefault();
+      if (!reactFlowInstance || !reactFlowWrapper.current) return;
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
       const raw = event?.dataTransfer?.getData('application/reactflow');
       if (!raw) return;
@@ -73,10 +68,9 @@ export const PipelineUI = () => {
         y: event.clientY - reactFlowBounds.top,
       });
 
-      const nodeID = getNodeID(type);
-      addNode({ id: nodeID, type, position, data: getInitNodeData(nodeID, type) });
+      addNodeByType(type, position);
     },
-    [reactFlowInstance]
+    [reactFlowInstance, addNodeByType]
   );
 
   const onDragOver = useCallback((event) => {
@@ -101,7 +95,7 @@ export const PipelineUI = () => {
         connectionLineType="smoothstep"
         fitView
       >
-        <Background color="#1e2334" gap={gridSize} size={1} />
+        <Background color="#252a3a" gap={gridSize} size={1.25} />
         <Controls />
         <MiniMap
           nodeColor={(node) => {
@@ -116,11 +110,19 @@ export const PipelineUI = () => {
               api:          'var(--accent-api)',
               note:         '#fef08a',
             };
-            return map[node.type] || '#6366f1';
+            return map[node.type] || '#4f46e5';
           }}
           maskColor="rgba(10,12,18,0.8)"
         />
       </ReactFlow>
+      {nodes.length === 0 && (
+        <div className="canvas-empty" aria-hidden="true">
+          <p className="canvas-empty__title">Start building your pipeline</p>
+          <p className="canvas-empty__hint">
+            Drag a node from the toolbar or click any chip to place it on the canvas, then connect handles to validate your DAG.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

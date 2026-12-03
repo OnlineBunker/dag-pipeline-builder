@@ -16,20 +16,24 @@ const NODE_DEFINITIONS = [
 
 export const PipelineToolbar = () => {
   return (
-    <div className="toolbar">
+    <header className="toolbar">
       <div className="toolbar__brand">
         Vector<span>Shift</span>
       </div>
 
-      <div className="toolbar__divider" />
+      <div className="toolbar__divider" aria-hidden="true" />
 
-      <span className="toolbar__label">Nodes</span>
+      <span className="toolbar__label" id="toolbar-nodes-label">Nodes</span>
 
-      <div className="toolbar__nodes">
+      <div
+        className="toolbar__nodes"
+        role="toolbar"
+        aria-labelledby="toolbar-nodes-label"
+      >
         {NODE_DEFINITIONS.map(({ type, label, color }) => (
           <DraggableNode key={type} type={type} label={label} accentColor={color} />
         ))}
       </div>
-    </div>
+    </header>
   );
 };

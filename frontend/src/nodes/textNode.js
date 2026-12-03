@@ -24,20 +24,24 @@ function extractVariables(text) {
 export const TextNode = ({ id, data }) => {
   const [currText, setCurrText] = useState(data?.text || '{{input}}');
   const textareaRef = useRef(null);
-  const [dimensions, setDimensions] = useState({ width: 220, height: 110 });
+  const [dimensions, setDimensions] = useState({ width: 228, height: 116 });
 
   const variables = extractVariables(currText);
 
-  // Auto-resize: grow with content
+  // Auto-resize width from longest line and height from scrollHeight / handle count
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = 'auto';
     const scrollH = el.scrollHeight;
-    const newHeight = Math.max(110, scrollH + 70); // header + padding
-    const newWidth = Math.max(220, Math.min(500, currText.length * 7 + 80));
+    const longestLine = Math.max(
+      ...currText.split('\n').map((line) => line.length),
+      0
+    );
+    const newHeight = Math.max(116, scrollH + 76, variables.length * 28 + 48);
+    const newWidth = Math.max(228, Math.min(480, longestLine * 7.2 + 56));
     setDimensions({ width: newWidth, height: newHeight });
-  }, [currText]);
+  }, [currText, variables.length]);
 
   return (
     <div
@@ -58,8 +62,9 @@ export const TextNode = ({ id, data }) => {
       {/* Body */}
       <div className="base-node__body">
         <div className="node-field">
-          <label className="node-label">Content</label>
+          <label className="node-label" htmlFor={`${id}-text`}>Content</label>
           <textarea
+            id={`${id}-text`}
             ref={textareaRef}
             className="node-textarea"
             value={currText}

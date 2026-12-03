@@ -1,6 +1,6 @@
 """
 backend/main.py
-Part 4: Parse pipeline, count nodes/edges, detect if DAG.
+Part 4: Parse pipeline, count nodes/edges, detect if DAG (Directed Acyclic Graph)
 """
 
 from fastapi import FastAPI

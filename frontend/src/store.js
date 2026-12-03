@@ -25,6 +25,21 @@ export const useStore = create((set, get) => ({
     set({ nodes: [...get().nodes, node] });
   },
 
+  addNodeByType: (type, position) => {
+    const id = get().getNodeID(type);
+    const count = get().nodes.length;
+    const resolvedPosition = position || {
+      x: 160 + (count % 5) * 44,
+      y: 100 + (count % 5) * 36,
+    };
+    get().addNode({
+      id,
+      type,
+      position: resolvedPosition,
+      data: { id, nodeType: type },
+    });
+  },
+
   onNodesChange: (changes) => {
     set({ nodes: applyNodeChanges(changes, get().nodes) });
   },
